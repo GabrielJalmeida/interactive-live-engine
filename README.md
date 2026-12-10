@@ -1,125 +1,125 @@
 # Interactive Live Engine
 
 <div align="center">
-  <img src="docs/live.banner.png" alt="Interactive Live Engine — infraestrutura para experiências interativas controladas por eventos de transmissões ao vivo" width="100%">
+  <img src="docs/live.banner.png" alt="Interactive Live Engine — infrastructure for interactive experiences controlled by live stream events" width="100%">
 </div>
 
 <p align="center">
-  <strong>Infraestrutura modular em Python para transformar eventos de lives em outputs de experiências interativas.</strong>
+  <strong>Modular Python infrastructure to transform live events into interactive experience outputs.</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.12%20%E2%80%93%203.14-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.12 a 3.14">
+  <img src="https://img.shields.io/badge/Python-3.12%20%E2%80%93%203.14-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.12 to 3.14">
   <img src="https://img.shields.io/badge/FastAPI-API-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI">
-  <img src="https://img.shields.io/badge/Status-em%20desenvolvimento-0EA5E9?style=for-the-badge" alt="Projeto em desenvolvimento">
-  <a href="https://github.com/GabrielJalmeida/interactive-live-engine/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/GabrielJalmeida/interactive-live-engine/ci.yml?branch=main&style=for-the-badge&label=CI" alt="Status do CI"></a>
-  <img src="https://img.shields.io/github/last-commit/GabrielJalmeida/interactive-live-engine?style=for-the-badge&color=64748b" alt="Último commit">
+  <img src="https://img.shields.io/badge/Status-in%20development-0EA5E9?style=for-the-badge" alt="Project in development">
+  <a href="https://github.com/GabrielJalmeida/interactive-live-engine/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/GabrielJalmeida/interactive-live-engine/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI status"></a>
+  <img src="https://img.shields.io/github/last-commit/GabrielJalmeida/interactive-live-engine?style=for-the-badge&color=64748b" alt="Last commit">
 </p>
 
 <p align="center">
-  <a href="#sobre">Sobre</a> ·
-  <a href="#funcionalidades">Funcionalidades</a> ·
-  <a href="#arquitetura">Arquitetura</a> ·
-  <a href="#começando">Começando</a> ·
-  <a href="#uso-local">Uso local</a> ·
-  <a href="#testes-e-qualidade">Testes</a> ·
+  <a href="#about">About</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#local-use">Local use</a> ·
+  <a href="#tests-and-quality">Tests</a> ·
   <a href="#roadmap">Roadmap</a>
 </p>
 
 > [!NOTE]
-> **Estado atual — Fase 6:** o adaptador TikTok LIVE foi validado em sessões reais controladas em 16/10/2026. A suíte documentada possui 105 testes; o CI valida Python 3.12, 3.13 e 3.14 no Windows. Reconexão automática, sessões prolongadas e entrega durável de outputs ainda não estão validadas ou implementadas.
+> **Current status — Phase 6:** the TikTok LIVE adapter was validated in controlled real sessions on 16/10/2026. The documented suite has 105 tests; CI validates Python 3.12, 3.13 and 3.14 on Windows. Automatic reconnection, prolonged sessions and durable output delivery are not yet validated or implemented.
 
 ---
 
-<a id="sobre"></a>
-## 📖 Sobre
+<a id="about"></a>
+## 📖 About
 
-A **Interactive Live Engine** é uma base de backend reutilizável para criar experiências controladas por eventos de transmissões ao vivo. A ideia é separar a integração com a plataforma, o processamento de eventos e a lógica de cada experiência, para que novas experiências possam reutilizar o mesmo núcleo.
+The **Interactive Live Engine** is a reusable backend base for creating experiences controlled by live stream events. The idea is to separate platform integration, event processing and each experience's logic, so that new experiences can reuse the same core.
 
-O Core normaliza eventos recebidos de um provider, encaminha-os para uma `InteractiveExperience` ativa e publica seus `OutputEvent` por WebSocket. A persistência e a deduplicação são tratadas pela camada de aplicação, usando SQLite por padrão.
+The Core normalizes events received from a provider, forwards them to an active `InteractiveExperience` and publishes its `OutputEvent` via WebSocket. Persistence and deduplication are handled by the application layer, using SQLite by default.
 
-**O que este repositório é:** infraestrutura modular, API de desenvolvimento e adaptador opcional para TikTok LIVE.
+**What this repository is:** modular infrastructure, development API and optional adapter for TikTok LIVE.
 
-**O que ele ainda não é:** um jogo pronto para instalar, uma experiência de gameplay incluída ou uma solução de streaming pronta para produção. A lógica de gameplay deve ser fornecida por uma Experience; a implementação incluída para diagnóstico serve para validar a integração do provider.
+**What it is not yet:** a ready-to-install game, an included gameplay experience or a production-ready streaming solution. Gameplay logic must be provided by an Experience; the included diagnostic implementation serves to validate the provider integration.
 
-### Princípios de projeto
+### Design principles
 
-- **Separação de responsabilidades:** provider, contratos de eventos, Runtime, persistência e transporte realtime são componentes distintos.
-- **Experiências substituíveis:** cada Experience implementa um contrato comum de ciclo de vida e tratamento de eventos.
-- **Integrações opt-in:** o provider TikTok LIVE fica desabilitado por padrão e sua biblioteca é importada sob demanda.
-- **Limites explícitos:** endpoints de simulação e diagnóstico ficam restritos a `development` e `test`.
-- **Projeto independente:** a Engine não importa módulos do repositório antigo `live-tiktok`/WORLD001.
+- **Separation of responsibilities:** provider, event contracts, Runtime, persistence and realtime transport are distinct components.
+- **Replaceable experiences:** each Experience implements a common lifecycle and event handling contract.
+- **Opt-in integrations:** the TikTok LIVE provider is disabled by default and its library is imported on demand.
+- **Explicit limits:** simulation and diagnostic endpoints are restricted to `development` and `test`.
+- **Independent project:** the Engine does not import modules from the old `live-tiktok`/WORLD001 repository.
 
-<a id="funcionalidades"></a>
-## ✨ Funcionalidades
+<a id="features"></a>
+## ✨ Features
 
-- 🧩 **Runtime de Experiences** — registra, inicia, consulta e encerra experiências implementadas com o contrato `InteractiveExperience`.
-- 📥 **Ingestão de eventos** — valida e normaliza eventos antes de encaminhá-los ao Runtime.
-- 🔌 **Provider TikTok LIVE opcional** — conecta-se a uma live e adapta eventos externos para os contratos internos da Engine.
-- 🗃️ **Persistência e deduplicação** — registra tentativas de processamento e usa chaves persistentes para eventos elegíveis.
-- ⚡ **Saídas em tempo real** — publica envelopes `OutputEvent` por WebSocket para clientes conectados.
-- 🧪 **Ferramentas de desenvolvimento** — fornece rotas para simular eventos e um harness no navegador para inspecionar mensagens realtime.
-- 📚 **API documentada automaticamente** — disponibiliza OpenAPI/Swagger pelo FastAPI.
+- 🧩 **Experiences Runtime** — registers, starts, queries and ends experiences implemented with the `InteractiveExperience` contract.
+- 📥 **Event ingestion** — validates and normalizes events before forwarding them to the Runtime.
+- 🔌 **Optional TikTok LIVE provider** — connects to a live stream and adapts external events to the Engine's internal contracts.
+- 🗃️ **Persistence and deduplication** — records processing attempts and uses persistent keys for eligible events.
+- ⚡ **Real-time outputs** — publishes `OutputEvent` envelopes via WebSocket to connected clients.
+- 🧪 **Development tools** — provides routes to simulate events and a browser harness to inspect realtime messages.
+- 📚 **Automatically documented API** — provides OpenAPI/Swagger through FastAPI.
 
-<a id="tecnologias"></a>
-## 🧰 Tecnologias
+<a id="technologies"></a>
+## 🧰 Technologies
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=python,fastapi,sqlite,git,github&perline=5" alt="Tecnologias: Python, FastAPI, SQLite, Git e GitHub">
+  <img src="https://skillicons.dev/icons?i=python,fastapi,sqlite,git,github&perline=5" alt="Technologies: Python, FastAPI, SQLite, Git and GitHub">
 </p>
 
-| Camada | Tecnologia | Papel |
+| Layer | Technology | Role |
 |---|---|---|
-| Linguagem | Python 3.12–3.14 | Implementação do Core, Runtime e adaptadores |
-| API | FastAPI + Uvicorn | API HTTP, WebSocket e documentação OpenAPI |
-| Validação | Pydantic + pydantic-settings | Contratos de dados e configuração validada |
-| Persistência | SQLAlchemy + SQLite | Histórico de eventos e deduplicação local |
-| Migrations | Alembic | Criação e verificação do esquema do banco |
-| Testes e estilo | pytest + Ruff | Testes automatizados, lint e formatação |
-| Provider opcional | TikTokLive 7.0.1 | Integração não oficial com TikTok LIVE |
+| Language | Python 3.12–3.14 | Implementation of the Core, Runtime and adapters |
+| API | FastAPI + Uvicorn | HTTP API, WebSocket and OpenAPI documentation |
+| Validation | Pydantic + pydantic-settings | Data contracts and validated configuration |
+| Persistence | SQLAlchemy + SQLite | Event history and local deduplication |
+| Migrations | Alembic | Creation and verification of the database schema |
+| Tests and style | pytest + Ruff | Automated tests, lint and formatting |
+| Optional provider | TikTokLive 7.0.1 | Unofficial integration with TikTok LIVE |
 
-<a id="arquitetura"></a>
-## 🧩 Arquitetura
+<a id="architecture"></a>
+## 🧩 Architecture
 
-O fluxo principal separa a entrada de eventos, a lógica de cada Experience e a entrega realtime.
+The main flow separates event input, each Experience's logic and realtime delivery.
 
 ```mermaid
 flowchart LR
-    T["TikTok LIVE<br/>provider opcional"] --> I["Ingestão e validação"]
-    D["API de simulação<br/>development/test"] --> I
+    T["TikTok LIVE<br/>optional provider"] --> I["Ingestion and validation"]
+    D["Simulation API<br/>development/test"] --> I
     I --> P[("SQLAlchemy<br/>SQLite")]
     I --> R["Engine Runtime"]
-    R --> E["InteractiveExperience<br/>lógica específica"]
+    R --> E["InteractiveExperience<br/>specific logic"]
     E --> O["OutputEvent"]
     O --> W["RealtimeManager<br/>WebSocket"]
-    W --> C["Cliente conectado"]
+    W --> C["Connected client"]
 ```
 
-A Engine oferece o contrato e o ciclo de vida para Experiences, mas **não inclui uma Experience de gameplay padrão**. A `provider-diagnostics` é uma experiência de diagnóstico usada para observar o fluxo do provider, não um jogo.
+The Engine provides the contract and lifecycle for Experiences, but **does not include a default gameplay Experience**. `provider-diagnostics` is a diagnostic experience used to observe the provider flow, not a game.
 
-<a id="começando"></a>
-## 🚀 Começando
+<a id="getting-started"></a>
+## 🚀 Getting started
 
-### Pré-requisitos
+### Prerequisites
 
-- Python **3.12, 3.13 ou 3.14**.
+- Python **3.12, 3.13 or 3.14**.
 - Git.
-- Acesso à internet para instalar as dependências.
+- Internet access to install the dependencies.
 
-O código não depende intencionalmente de um sistema operacional específico, mas o CI automatizado deste repositório roda no **Windows**. macOS e Linux ainda precisam de validação automatizada própria.
+The code does not intentionally depend on a specific operating system, but this repository's automated CI runs on **Windows**. macOS and Linux still need their own automated validation.
 
-### 1. Clone o repositório
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/GabrielJalmeida/interactive-live-engine.git
 cd interactive-live-engine
 ```
 
-### 2. Crie e ative um ambiente virtual
+### 2. Create and activate a virtual environment
 
 **Windows — PowerShell**
 
-Use `py -3.12`, `py -3.13` ou `py -3.14`, conforme a versão instalada e desejada. Os exemplos abaixo usam Python 3.12.
+Use `py -3.12`, `py -3.13` or `py -3.14`, according to the installed and desired version. The examples below use Python 3.12.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -135,21 +135,21 @@ py -3.12 -m venv .venv
 
 **macOS / Linux**
 
-Use o executável da versão compatível instalada (`python3.12`, `python3.13` ou `python3.14`). Exemplo com Python 3.12:
+Use the executable of the compatible installed version (`python3.12`, `python3.13` or `python3.14`). Example with Python 3.12:
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 3. Instale as dependências e configure o ambiente
+### 3. Install the dependencies and configure the environment
 
 ```bash
 python -m pip install --upgrade pip
 python -m pip install -r requirements-dev.txt
 ```
 
-Crie o arquivo local `.env` a partir do exemplo.
+Create the local `.env` file from the example.
 
 **PowerShell:**
 
@@ -169,9 +169,9 @@ copy .env.example .env
 cp .env.example .env
 ```
 
-O provider TikTok LIVE permanece desativado por padrão. Não altere as opções `TIKTOK_LIVE_*` para executar a API e os testes locais.
+The TikTok LIVE provider remains disabled by default. Do not change the `TIKTOK_LIVE_*` options to run the API and local tests.
 
-### 4. Aplique as migrations e execute os testes
+### 4. Apply the migrations and run the tests
 
 ```bash
 python -m alembic upgrade head
@@ -179,45 +179,45 @@ python -m alembic check
 python -m pytest -q
 ```
 
-### 5. Inicie a API
+### 5. Start the API
 
 ```bash
 python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Com o servidor em execução:
+With the server running:
 
 - **Swagger / OpenAPI:** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-- **Liveness da aplicação:** [http://127.0.0.1:8000/api/v1/health](http://127.0.0.1:8000/api/v1/health)
-- **Harness realtime (development/test):** [http://127.0.0.1:8000/dev/realtime-harness](http://127.0.0.1:8000/dev/realtime-harness)
+- **Application liveness:** [http://127.0.0.1:8000/api/v1/health](http://127.0.0.1:8000/api/v1/health)
+- **Realtime harness (development/test):** [http://127.0.0.1:8000/dev/realtime-harness](http://127.0.0.1:8000/dev/realtime-harness)
 
 > [!WARNING]
-> Mantenha o servidor no endereço local `127.0.0.1`. Não o exponha à rede pública sem implementar e validar autenticação, política de origem e configuração operacional adequadas.
+> Keep the server at the local address `127.0.0.1`. Do not expose it to the public network without implementing and validating appropriate authentication, origin policy and operational configuration.
 
-<a id="uso-local"></a>
-## 💡 Uso local
+<a id="local-use"></a>
+## 💡 Local use
 
-### Rotas principais
+### Main routes
 
-| Método | Endpoint | Finalidade |
+| Method | Endpoint | Purpose |
 |---|---|---|
-| `GET` | `/api/v1/health` | Confirma que a aplicação HTTP está respondendo; não verifica provider, Runtime ou banco. |
-| `GET` | `/api/v1/engine/state` | Consulta o estado resumido do Runtime e da Experience ativa. |
-| `GET` | `/api/v1/experiences` | Lista as Experiences registradas no processo atual. |
-| `GET` | `/api/v1/providers/tiktok` | Consulta estado operacional e contadores do provider, sem retornar payloads ou dados de usuários. |
-| `WS` | `/ws/events` | Recebe `SYSTEM_READY` e envelopes `OutputEvent`; canal somente servidor → cliente. |
+| `GET` | `/api/v1/health` | Confirms that the HTTP application is responding; does not check provider, Runtime or database. |
+| `GET` | `/api/v1/engine/state` | Queries the summarized state of the Runtime and the active Experience. |
+| `GET` | `/api/v1/experiences` | Lists the Experiences registered in the current process. |
+| `GET` | `/api/v1/providers/tiktok` | Queries the provider's operational state and counters, without returning payloads or user data. |
+| `WS` | `/ws/events` | Receives `SYSTEM_READY` and `OutputEvent` envelopes; server → client only channel. |
 
-As rotas `/api/v1/dev/*` e o harness do navegador estão disponíveis somente fora de `production`.
+The `/api/v1/dev/*` routes and the browser harness are available only outside `production`.
 
-### Simule um evento sem conectar ao TikTok
+### Simulate an event without connecting to TikTok
 
-Com a API em execução, inicie primeiro a Experience de diagnóstico:
+With the API running, first start the diagnostic Experience:
 
 ```powershell
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/dev/provider-diagnostics/start
 ```
 
-Depois envie um comentário simulado pelo mesmo serviço de ingestão usado pelos providers:
+Then send a simulated comment through the same ingestion service used by the providers:
 
 ```powershell
 Invoke-RestMethod -Method Post `
@@ -226,35 +226,35 @@ Invoke-RestMethod -Method Post `
   -Body '{"type":"COMMENT","payload":{"text":"Olá, Engine!"}}'
 ```
 
-Abra o harness em [http://127.0.0.1:8000/dev/realtime-harness](http://127.0.0.1:8000/dev/realtime-harness) para inspecionar as mensagens WebSocket. A simulação percorre o caminho de ingestão da aplicação, mas não substitui a validação de uma transmissão real.
+Open the harness at [http://127.0.0.1:8000/dev/realtime-harness](http://127.0.0.1:8000/dev/realtime-harness) to inspect the WebSocket messages. The simulation goes through the application's ingestion path, but does not replace validation of a real stream.
 
 <details>
-<summary><strong>Configuração: variáveis de ambiente</strong></summary>
+<summary><strong>Configuration: environment variables</strong></summary>
 
-O arquivo `.env.example` contém os valores de referência. Não inclua segredos nem dados pessoais no repositório.
+The `.env.example` file contains the reference values. Do not include secrets or personal data in the repository.
 
-| Variável | Função | Valor padrão / exemplo |
+| Variable | Function | Default value / example |
 |---|---|---|
-| `APP_ENV` | Ambiente: `development`, `test` ou `production`. As rotas de desenvolvimento não são registradas em produção. | `development` |
-| `APP_HOST` | Endereço declarado na configuração. O comando de exemplo define explicitamente o host do Uvicorn. | `127.0.0.1` |
-| `APP_PORT` | Porta declarada na configuração. O comando de exemplo define explicitamente a porta do Uvicorn. | `8000` |
-| `LOG_LEVEL` | Nível de log configurado. | `INFO` |
-| `WEBSOCKET_SEND_TIMEOUT_SECONDS` | Limite de tempo para envio de mensagens realtime. | `2.0` |
-| `DATABASE_URL` | URL de conexão do banco. SQLite é usado por padrão. | `sqlite:///./data/interactive_live_engine.db` |
-| `EVENT_RECORD_RETENTION_DAYS` | Período de retenção dos registros, entre 1 e 365 dias. | `7` |
-| `TIKTOK_LIVE_ENABLED` | Habilita o listener externo do TikTok LIVE. | `false` |
-| `TIKTOK_LIVE_USERNAME` | Usuário da transmissão, sem necessidade do prefixo `@`. Exigido quando o provider é habilitado. | vazio |
-| `TIKTOK_LIVE_DIAGNOSTICS_ENABLED` | Permite iniciar automaticamente a Experience de diagnóstico quando o provider está habilitado e nenhuma Experience está ativa. Somente development/test. | `false` |
+| `APP_ENV` | Environment: `development`, `test` or `production`. Development routes are not registered in production. | `development` |
+| `APP_HOST` | Address declared in the configuration. The example command explicitly defines the Uvicorn host. | `127.0.0.1` |
+| `APP_PORT` | Port declared in the configuration. The example command explicitly defines the Uvicorn port. | `8000` |
+| `LOG_LEVEL` | Configured log level. | `INFO` |
+| `WEBSOCKET_SEND_TIMEOUT_SECONDS` | Time limit for sending realtime messages. | `2.0` |
+| `DATABASE_URL` | Database connection URL. SQLite is used by default. | `sqlite:///./data/interactive_live_engine.db` |
+| `EVENT_RECORD_RETENTION_DAYS` | Record retention period, between 1 and 365 days. | `7` |
+| `TIKTOK_LIVE_ENABLED` | Enables the external TikTok LIVE listener. | `false` |
+| `TIKTOK_LIVE_USERNAME` | Stream user, without needing the `@` prefix. Required when the provider is enabled. | empty |
+| `TIKTOK_LIVE_DIAGNOSTICS_ENABLED` | Allows automatically starting the diagnostic Experience when the provider is enabled and no Experience is active. Development/test only. | `false` |
 
 </details>
 
 <details>
-<summary><strong>Provider TikTok LIVE: preparar e validar uma sessão real</strong></summary>
+<summary><strong>TikTok LIVE provider: prepare and validate a real session</strong></summary>
 
 > [!IMPORTANT]
-> O provider depende de `TikTokLive==7.0.1`, uma biblioteca de terceiros **não oficial** que usa interfaces internas do TikTok e pode deixar de funcionar após alterações externas. Deixe-o desabilitado durante o desenvolvimento comum.
+> The provider depends on `TikTokLive==7.0.1`, an **unofficial** third-party library that uses TikTok's internal interfaces and may stop working after external changes. Leave it disabled during ordinary development.
 
-#### Instale a dependência opcional
+#### Install the optional dependency
 
 ```bash
 python -m pip install -r requirements-provider.txt
@@ -262,11 +262,11 @@ python -c "from TikTokLive import TikTokLiveClient; from TikTokLive.events impor
 python -m pytest -q
 ```
 
-Esses comandos instalam e verificam a biblioteca; não iniciam uma transmissão nem conectam automaticamente a uma live.
+These commands install and verify the library; they do not start a stream nor automatically connect to a live stream.
 
-#### Configure somente para uma sessão de diagnóstico
+#### Configure only for a diagnostic session
 
-No `.env` de desenvolvimento, ajuste:
+In the development `.env`, adjust:
 
 ```dotenv
 TIKTOK_LIVE_ENABLED=true
@@ -274,83 +274,83 @@ TIKTOK_LIVE_DIAGNOSTICS_ENABLED=true
 TIKTOK_LIVE_USERNAME=seu_usuario_sem_arroba
 ```
 
-1. Inicie sua transmissão ao vivo.
-2. Inicie a API com o comando Uvicorn apresentado acima.
-3. Abra o harness em `/dev/realtime-harness`.
-4. Consulte `GET /api/v1/providers/tiktok` para acompanhar o estado e os contadores.
-5. Ao terminar, desligue a API e retorne as duas opções booleanas para `false`.
+1. Start your live stream.
+2. Start the API with the Uvicorn command presented above.
+3. Open the harness at `/dev/realtime-harness`.
+4. Query `GET /api/v1/providers/tiktok` to follow the state and counters.
+5. When finished, shut down the API and return the two boolean options to `false`.
 
-Quando as duas opções estiverem habilitadas em `development` ou `test`, a aplicação inicia a Experience de diagnóstico se ainda não houver uma Experience ativa. Habilitar apenas `TIKTOK_LIVE_DIAGNOSTICS_ENABLED` não inicia uma conexão.
+When both options are enabled in `development` or `test`, the application starts the diagnostic Experience if there is not yet an active Experience. Enabling only `TIKTOK_LIVE_DIAGNOSTICS_ENABLED` does not start a connection.
 
-#### O que foi validado
+#### What was validated
 
-Em sessões reais controladas de 16/10/2026, foram observados eventos de conexão (`CONNECT`), comentários (`COMMENT`), follows (`FOLLOW`), entrada de usuários (`JOIN`) e likes (`LIKE`). O encerramento do provider foi corrigido e revalidado em uma segunda sessão real.
+In controlled real sessions on 16/10/2026, connection (`CONNECT`), comment (`COMMENT`), follow (`FOLLOW`), user entry (`JOIN`) and like (`LIKE`) events were observed. Provider shutdown was fixed and revalidated in a second real session.
 
-Isso **não** comprova todos os tipos de evento, operação prolongada ou o comportamento com a live offline e em falhas transitórias. Eventos `GIFT` e `SHARE` ainda não foram validados em sessões reais, e reconexão/backoff automático não está implementado.
+This does **not** prove all event types, prolonged operation or behavior with the live stream offline and in transient failures. `GIFT` and `SHARE` events have not yet been validated in real sessions, and automatic reconnection/backoff is not implemented.
 
-Consulte a documentação e a licença da dependência: [TikTokLive no PyPI](https://pypi.org/project/TikTokLive/).
+See the dependency's documentation and license: [TikTokLive on PyPI](https://pypi.org/project/TikTokLive/).
 
 </details>
 
 <details>
-<summary><strong>Persistência, migrations e retenção</strong></summary>
+<summary><strong>Persistence, migrations and retention</strong></summary>
 
-A Engine usa SQLite local por padrão. Caminhos relativos do banco são resolvidos a partir da raiz do repositório e o diretório de dados é criado quando necessário.
+The Engine uses local SQLite by default. Relative database paths are resolved from the repository root and the data directory is created when necessary.
 
-A tabela `live_event_records` mantém tentativas e estados de processamento (`RECEIVED`, `PROCESSED` ou `FAILED`). A tabela `event_deduplication_keys` aplica unicidade por `(provider, provider_event_id)` nos eventos com identificador externo elegível. Se a execução falhar, o registro da tentativa é preservado e a chave de deduplicação pode ser liberada para permitir nova tentativa.
+The `live_event_records` table maintains processing attempts and states (`RECEIVED`, `PROCESSED` or `FAILED`). The `event_deduplication_keys` table applies uniqueness by `(provider, provider_event_id)` on events with an eligible external identifier. If execution fails, the attempt record is preserved and the deduplication key can be released to allow a new attempt.
 
-**Limites importantes:**
+**Important limits:**
 
-- Eventos sem identificador externo confiável não podem ser deduplicados com segurança.
-- O WebSocket é best-effort e usa entrega em memória; um cliente desconectado pode perder mensagens. Replay, outbox e entrega durável não fazem parte do estado atual.
-- A retenção padrão de registros é de 7 dias. Comentários e identidade mapeada de viewers podem ficar gravados até o expurgo.
-- A limpeza não é executada automaticamente dentro do servidor.
+- Events without a reliable external identifier cannot be safely deduplicated.
+- WebSocket is best-effort and uses in-memory delivery; a disconnected client may lose messages. Replay, outbox and durable delivery are not part of the current state.
+- The default record retention is 7 days. Comments and mapped viewer identity may remain recorded until purging.
+- Cleanup is not executed automatically inside the server.
 
-Para expurgar registros expirados manualmente ou por agendador operacional:
+To purge expired records manually or through an operational scheduler:
 
 ```bash
 python -m scripts.purge_expired_event_records
 ```
 
-Faça backup antes de qualquer manutenção em um banco que contenha dados importantes. Proteja o arquivo do banco e seus backups.
+Make a backup before any maintenance on a database containing important data. Protect the database file and its backups.
 
-Para recriar o esquema em um banco de desenvolvimento, use `python -m alembic downgrade base`. **Esse comando remove as tabelas geridas pelas migrations e pode descartar dados.** Não o use em um banco com dados a preservar.
+To recreate the schema in a development database, use `python -m alembic downgrade base`. **This command removes the tables managed by the migrations and may discard data.** Do not use it on a database with data to preserve.
 
-O driver de PostgreSQL está listado em `requirements-postgres.txt`, mas a concorrência e as constraints do banco-alvo ainda precisam ser validadas antes de declarar a persistência pronta para operação sustentada.
+The PostgreSQL driver is listed in `requirements-postgres.txt`, but the target database's concurrency and constraints still need to be validated before declaring persistence ready for sustained operation.
 
 </details>
 
-<a id="estrutura-do-projeto"></a>
-## 🌳 Estrutura do projeto
+<a id="project-structure"></a>
+## 🌳 Project structure
 
 ```text
 interactive-live-engine/
 ├── backend/
 │   ├── app/
-│   │   ├── api/             # Endpoints HTTP, WebSocket e ferramentas de desenvolvimento
-│   │   ├── application/     # Ingestão de eventos e casos de uso
-│   │   ├── domain/          # Contratos normalizados e modelos de evento
-│   │   ├── experiences/     # Experience de diagnóstico incluída
-│   │   ├── persistence/     # SQLAlchemy, repositório e banco
-│   │   ├── providers/       # Adaptador opcional TikTok LIVE
-│   │   ├── realtime/        # Gerenciamento do envio de outputs
-│   │   └── runtime/         # Ciclo de vida e despacho das Experiences
-│   ├── alembic/             # Migrations do banco
-│   └── tests/               # Testes automatizados
-├── clients/web/base/        # Harness de inspeção WebSocket no navegador
+│   │   ├── api/             # HTTP, WebSocket endpoints and development tools
+│   │   ├── application/     # Event ingestion and use cases
+│   │   ├── domain/          # Normalized contracts and event models
+│   │   ├── experiences/     # Included diagnostic Experience
+│   │   ├── persistence/     # SQLAlchemy, repository and database
+│   │   ├── providers/       # Optional TikTok LIVE adapter
+│   │   ├── realtime/        # Output sending management
+│   │   └── runtime/         # Experience lifecycle and dispatch
+│   ├── alembic/             # Database migrations
+│   └── tests/               # Automated tests
+├── clients/web/base/        # Browser WebSocket inspection harness
 ├── docs/
-│   ├── adr/                 # Registros de decisões arquiteturais
-│   └── architecture/        # Contratos e documentação dos fluxos
-├── scripts/                 # Tarefas operacionais, como expurgo de registros
-├── .env.example             # Exemplo seguro de configuração local
-├── requirements*.txt        # Dependências principais, desenvolvimento e extras
-└── pyproject.toml           # Metadados, configuração do pytest e Ruff
+│   ├── adr/                 # Architectural decision records
+│   └── architecture/        # Contracts and flow documentation
+├── scripts/                 # Operational tasks, such as record purging
+├── .env.example             # Safe local configuration example
+├── requirements*.txt        # Main, development and extra dependencies
+└── pyproject.toml           # Metadata, pytest and Ruff configuration
 ```
 
-<a id="testes-e-qualidade"></a>
-## 🧪 Testes e qualidade
+<a id="tests-and-quality"></a>
+## 🧪 Tests and quality
 
-Execute os comandos na raiz do repositório, com o ambiente virtual ativado:
+Run the commands at the repository root, with the virtual environment activated:
 
 ```bash
 python -m pytest -q
@@ -360,42 +360,42 @@ python -m alembic upgrade head
 python -m alembic check
 ```
 
-A suíte automatizada usa doubles/fakes para verificar o adaptador sem abrir uma conexão real com o TikTok. A validação real do provider é um procedimento separado e opt-in.
+The automated suite uses doubles/fakes to verify the adapter without opening a real connection to TikTok. Real provider validation is a separate, opt-in procedure.
 
-O [GitHub Actions](https://github.com/GabrielJalmeida/interactive-live-engine/actions/workflows/ci.yml) executa testes, lint, formatação e verificações das migrations em runners Windows com Python 3.12, 3.13 e 3.14.
+[GitHub Actions](https://github.com/GabrielJalmeida/interactive-live-engine/actions/workflows/ci.yml) runs tests, lint, formatting and migration checks on Windows runners with Python 3.12, 3.13 and 3.14.
 
 <a id="roadmap"></a>
 ## 🧭 Roadmap
 
-- [x] Core modular, contratos normalizados e Runtime de Experiences.
-- [x] Ingestão, validação e deduplicação persistente de eventos.
-- [x] Saídas realtime por WebSocket e harness para desenvolvimento.
-- [x] Persistência SQLite e migrations com Alembic.
-- [x] Adaptador opcional TikTok LIVE e sessões reais de diagnóstico limitadas.
-- [ ] Verificar a instalação e os testes em um clone limpo na máquina-alvo.
-- [ ] Validar concorrência e constraints com PostgreSQL.
-- [ ] Validar comportamento offline/transitório e sessões prolongadas do provider.
-- [ ] Decidir, com base em evidências, se reconexão/backoff automático é necessário.
-- [ ] Avaliar entrega durável de outputs conforme as necessidades demonstradas.
+- [x] Modular Core, normalized contracts and Experiences Runtime.
+- [x] Persistent event ingestion, validation and deduplication.
+- [x] Realtime outputs via WebSocket and development harness.
+- [x] SQLite persistence and migrations with Alembic.
+- [x] Optional TikTok LIVE adapter and limited real diagnostic sessions.
+- [ ] Verify installation and tests in a clean clone on the target machine.
+- [ ] Validate concurrency and constraints with PostgreSQL.
+- [ ] Validate offline/transient behavior and prolonged provider sessions.
+- [ ] Decide, based on evidence, whether automatic reconnection/backoff is necessary.
+- [ ] Assess durable output delivery according to demonstrated needs.
 
-<a id="seguranca-e-escopo"></a>
-## Segurança e escopo
+<a id="security-and-scope"></a>
+## Security and scope
 
-- Mantenha os endpoints locais de desenvolvimento fora de produção.
-- Não exponha o servidor publicamente sem autenticação e políticas operacionais adequadas.
-- O provider TikTok LIVE permanece desabilitado por padrão.
-- O banco pode conter comentários e identificadores de viewers; respeite a retenção documentada e proteja backups.
-- Revise a licença modificada AGPL-3.0 informada pelo pacote TikTokLive antes de distribuir uma aplicação comercial ou fechada que o incorpore. A dependência opcional não elimina a necessidade de avaliar suas condições.
+- Keep local development endpoints out of production.
+- Do not expose the server publicly without appropriate authentication and operational policies.
+- The TikTok LIVE provider remains disabled by default.
+- The database may contain comments and viewer identifiers; respect the documented retention and protect backups.
+- Review the modified AGPL-3.0 license informed by the TikTokLive package before distributing a commercial or closed application that incorporates it. The optional dependency does not eliminate the need to assess its conditions.
 
-<a id="contribuicao-e-contato"></a>
-## Contribuição e contato
+<a id="contribution-and-contact"></a>
+## Contribution and contact
 
-Sugestões, dúvidas e relatos de problemas podem ser registrados nas [Issues do repositório](https://github.com/GabrielJalmeida/interactive-live-engine/issues).
+Suggestions, questions and problem reports can be recorded in the [repository Issues](https://github.com/GabrielJalmeida/interactive-live-engine/issues).
 
-**Autor:** [Gabriel Almeida](https://github.com/GabrielJalmeida)
+**Author:** [Gabriel Almeida](https://github.com/GabrielJalmeida)
 
 ---
 
 <p align="center">
-  Feito para explorar arquitetura modular, processamento de eventos e experiências interativas em lives.
+  Made to explore modular architecture, event processing and interactive experiences in live streams.
 </p>
